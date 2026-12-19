@@ -1,0 +1,43 @@
+# Rollout con estrategia CANARY (reemplaza a un Deployment)
+# - 5 réplicas: cada pod = 20% del tráfico (sin service mesh, Argo reparte por réplicas)
+# - Incrementos de 20%: 20 -> 40 -> 60 -> 80 -> 100
+# - Pausas entre etapas: indefinidas (promoción manual) y con duración (validación manual)
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: demo-canary
+  namespace: canary
+spec:
+  replicas: 5
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: demo-canary
+  template:
+    metadata:
+      labels:
+        app: demo-canary
+    spec:
+      containers:
+        - name: demo
+          # v1 = imagen "blue". La v2 usará la imagen "yellow" (imágenes diferenciadas)
+          image: argoproj/rollouts-demo:blue
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+  strategy:
+    canary:
+      steps:
+        - setWeight: 20
+        - pause: {}               # Pausa indefinida: requiere PROMOCIÓN MANUAL
+        - setWeight: 40
+        - pause: {duration: 5m}   # 5 minutos para validar manualmente v2
+        - setWeight: 60
+        - pause: {duration: 5m}   # 5 minutos para validar manualmente v2
+        - setWeight: 80
+        - pause: {}               # Última verificación: PROMOCIÓN MANUAL a 100%
+        # Al terminar los pasos, la nueva versión queda al 100%

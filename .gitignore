@@ -1,0 +1,17 @@
+# Secretos y credenciales
+.env
+.env.*
+*.pem
+*.key
+kubeconfig
+*.kubeconfig
+
+# Binarios descargados (plugin de kubectl)
+*.exe
+
+# Archivos del sistema / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
