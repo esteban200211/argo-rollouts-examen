@@ -1,8 +1,8 @@
-# Demostración CANARY paso a paso. Ejecuta cada bloque y toma la captura indicada.
+﻿# Demostración CANARY paso a paso. Ejecuta cada bloque y toma la captura indicada.
 # Tip: en otra terminal deja corriendo:
 #   kubectl argo rollouts get rollout demo-canary -n canary --watch
 # y en otra el dashboard:  kubectl argo rollouts dashboard   (http://localhost:3100)
-# y para ver la app:        kubectl port-forward svc/demo-canary -n canary 8080:80   (http://localhost:8080)
+# y para ver la app abre:   http://localhost:8080   (Service LoadBalancer de Docker Desktop)
 
 $root = Split-Path $PSScriptRoot -Parent
 function Wait-Enter($msg) { Write-Host "`n>>> $msg" -ForegroundColor Yellow; Read-Host "Presiona Enter para continuar" | Out-Null }

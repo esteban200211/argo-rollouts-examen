@@ -43,8 +43,15 @@ Mientras corren los scripts, abre en otras terminales:
 ```powershell
 kubectl argo rollouts get rollout demo-canary -n canary --watch
 kubectl argo rollouts dashboard        # http://localhost:3100
-kubectl port-forward svc/demo-canary -n canary 8080:80   # http://localhost:8080
 ```
+
+Los Services son de tipo `LoadBalancer`, que Docker Desktop publica en localhost:
+
+- Canary: http://localhost:8080
+- Blue-Green, producción (active): http://localhost:8081
+- Blue-Green, preview: http://localhost:8082
+
+> No uses `kubectl port-forward svc/...` para ver el Canary: se conecta a un solo pod y siempre muestra un único color, así que no se ve el reparto del tráfico.
 
 La app `rollouts-demo` muestra una cuadrícula de colores: cada cuadro es una petición y su color indica qué versión respondió (azul = v1, amarillo = v2, rojo = error), por lo que se ve el reparto gradual del tráfico.
 

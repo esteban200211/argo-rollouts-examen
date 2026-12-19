@@ -1,4 +1,4 @@
-# Instala el controlador de Argo Rollouts en el cluster y el plugin de kubectl.
+﻿# Instala el controlador de Argo Rollouts en el cluster y el plugin de kubectl.
 # Requisitos previos: Docker Desktop (con Kubernetes activado) o minikube, y kubectl.
 
 Write-Host "== 1. Verificando conexión al cluster ==" -ForegroundColor Cyan
@@ -7,7 +7,8 @@ if (-not $?) { Write-Error "No hay cluster disponible. Activa Kubernetes en Dock
 
 Write-Host "== 2. Instalando el controlador de Argo Rollouts ==" -ForegroundColor Cyan
 kubectl create namespace argo-rollouts --dry-run=client -o yaml | kubectl apply -f -
-kubectl apply -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
+# --server-side: los CRDs de Argo Rollouts superan el límite de anotaciones del apply normal
+kubectl apply --server-side -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml
 kubectl -n argo-rollouts rollout status deployment/argo-rollouts --timeout=180s
 
 Write-Host "== 3. Instalando el plugin kubectl-argo-rollouts ==" -ForegroundColor Cyan

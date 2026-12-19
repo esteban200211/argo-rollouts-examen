@@ -1,4 +1,4 @@
-apiVersion: v1
+﻿apiVersion: v1
 kind: Namespace
 metadata:
   name: canary
@@ -9,9 +9,10 @@ metadata:
   name: demo-canary
   namespace: canary
 spec:
+  type: LoadBalancer   # Docker Desktop lo expone en http://localhost:8080
   selector:
     app: demo-canary
   ports:
     - name: http
-      port: 80
+      port: 8080
       targetPort: http

@@ -1,6 +1,6 @@
-# Demostración BLUE-GREEN paso a paso.
-# Ver la versión activa:   kubectl port-forward svc/demo-bluegreen-active  -n bluegreen 8081:80  (http://localhost:8081)
-# Ver la versión preview:  kubectl port-forward svc/demo-bluegreen-preview -n bluegreen 8082:80  (http://localhost:8082)
+﻿# Demostración BLUE-GREEN paso a paso.
+# Ver la versión activa (producción): http://localhost:8081
+# Ver la versión preview:             http://localhost:8082
 
 $root = Split-Path $PSScriptRoot -Parent
 function Wait-Enter($msg) { Write-Host "`n>>> $msg" -ForegroundColor Yellow; Read-Host "Presiona Enter para continuar" | Out-Null }
@@ -28,8 +28,15 @@ Write-Host "== PASO 4: ROLLBACK - volver a v1 ==" -ForegroundColor Cyan
 kubectl argo rollouts undo demo-bluegreen -n bluegreen
 Start-Sleep 20
 kubectl argo rollouts get rollout demo-bluegreen -n bluegreen
-Write-Host "v1 queda en preview; se promueve para que vuelva a ser la activa:"
-kubectl argo rollouts promote demo-bluegreen -n bluegreen
-Start-Sleep 15
+# Si v1 aún no se había eliminado (scaleDownDelaySeconds: 60), Argo la reactiva al instante.
+# Si ya pasó ese tiempo, v1 se recrea en preview y queda en pausa: hay que promoverla.
+$phase = kubectl get rollout demo-bluegreen -n bluegreen -o jsonpath='{.status.phase}'
+if ($phase -eq 'Paused') {
+    Write-Host "v1 quedó en preview; se promueve para que vuelva a ser la activa:"
+    kubectl argo rollouts promote demo-bluegreen -n bluegreen
+    Start-Sleep 15
+} else {
+    Write-Host "Rollback inmediato: v1 seguía disponible y volvió a ser la activa."
+}
 kubectl argo rollouts get rollout demo-bluegreen -n bluegreen
 Wait-Enter "CAPTURA BG-4: v1 (blue) activa otra vez"
