@@ -17,11 +17,12 @@ Tarea individual: liberar nuevas versiones de una aplicación en Kubernetes sin 
 ## Estructura
 
 ```
-canary/      rollout.yaml + service.yaml (namespace canary)
-bluegreen/   rollout.yaml + service.yaml (namespace bluegreen, servicios active y preview)
-scripts/     00-instalar.ps1, 01-canary.ps1, 02-bluegreen.ps1, 99-limpiar.ps1
-capturas/    imágenes de evidencia para el informe
-INFORME.md   informe con las capturas
+canary/                     rollout.yaml + service.yaml (Service + proxy nginx, namespace canary)
+bluegreen/                  rollout.yaml + service.yaml (namespace bluegreen, servicios active y preview)
+scripts/                    00-instalar.ps1, 01-canary.ps1, 02-bluegreen.ps1, 99-limpiar.ps1
+capturas/                   evidencia: salida de comandos, app y dashboard en cada etapa
+Informe_Argo_Rollouts.docx  informe final en Word con las capturas
+INFORME.md                  versión en Markdown del informe
 ```
 
 ## Requisitos
@@ -45,13 +46,13 @@ kubectl argo rollouts get rollout demo-canary -n canary --watch
 kubectl argo rollouts dashboard        # http://localhost:3100
 ```
 
-Los Services son de tipo `LoadBalancer`, que Docker Desktop publica en localhost:
+Docker Desktop publica los Services de tipo `LoadBalancer` en localhost:
 
 - Canary: http://localhost:8080
 - Blue-Green, producción (active): http://localhost:8081
 - Blue-Green, preview: http://localhost:8082
 
-> No uses `kubectl port-forward svc/...` para ver el Canary: se conecta a un solo pod y siempre muestra un único color, así que no se ve el reparto del tráfico.
+> En el Canary, `localhost:8080` apunta a un proxy nginx (`web-proxy`) y no directamente al Service. El navegador reutiliza la misma conexión y quedaría pegado a un solo pod, mostrando un único color; nginx abre una conexión nueva por petición, así se ve el reparto 20/40/60/80%. Por la misma razón no sirve `kubectl port-forward svc/...`.
 
 La app `rollouts-demo` muestra una cuadrícula de colores: cada cuadro es una petición y su color indica qué versión respondió (azul = v1, amarillo = v2, rojo = error), por lo que se ve el reparto gradual del tráfico.
 
